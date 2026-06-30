@@ -1,0 +1,5 @@
+{
+  "name": "可愛關係圖製作器 (Cute Diagram Maker)",
+  "description": "一個風格可愛、提供糖果色系與自訂頭像的關係圖編輯工具。支援多種連結線條、放大縮小、拖移以及輸出圖片。",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Screenplay Storyboard & Writer",
+  "description": "一個融合自由故事板（白板）與結構化情節編輯器的現代創作者劇本工坊。支援經典編劇模板、角色與世界觀資料庫連動以及雙向卡片同步功能。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,685 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════
+   設計 token
+   · 灰階：所有結構、文字、邊框、預設卡片
+   · 彩色（3）：accent / success / danger
+   · 故事板卡片另允許 5 色票（見 design/colors.ts）
+   ═══════════════════════════════════════════════════════════ */
+@theme {
+  /* 灰階背景 */
+  --color-app: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5f9;
+  --color-surface-subtle: #f8fafc;
+  --color-surface-inset: #e2e8f0;
+  --color-surface-hover: #e2e8f0;
+
+  /* 灰階邊框 */
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  /* 灰階文字 */
+  --color-foreground: #0f172a;
+  --color-foreground-secondary: #475569;
+  --color-muted: #94a3b8;
+
+  /* 語意色（全專案僅此 3 色用於 UI） */
+  --color-accent: #0d9488;
+  --color-accent-hover: #0f766e;
+  --color-accent-soft: #ccfbf1;
+  --color-accent-foreground: #115e59;
+  --color-accent-on-solid: #ffffff;
+
+  --color-success: #059669;
+  --color-success-soft: #d1fae5;
+
+  --color-danger: #e11d48;
+  --color-danger-soft: #ffe4e6;
+
+  /* 畫布 */
+  --color-canvas: #f1f5f9;
+  --color-canvas-grid: #cbd5e1;
+
+  /* 陰影 */
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --shadow-elevated: 0 4px 12px 0 rgb(15 23 42 / 0.08);
+  --shadow-modal: 0 20px 40px -8px rgb(15 23 42 / 0.12);
+}
+
+@layer base {
+  body {
+    @apply bg-app text-foreground antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button {
+    transition: none;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input:not([type='button']):not([type='submit']):not([type='reset']):not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea {
+    cursor: text;
+  }
+
+  ::selection {
+    @apply bg-surface-inset text-foreground;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-muted) 55%, transparent) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--color-muted) 45%, transparent);
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--color-muted) 70%, transparent);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UI 元件（ui-* 前綴，全專案統一使用）
+   ═══════════════════════════════════════════════════════════ */
+@layer components {
+  .app-shell {
+    @apply w-full h-screen font-sans bg-app text-foreground overflow-hidden;
+  }
+
+  .ui-btn-sm {
+    @apply inline-flex items-center justify-center gap-1.5 font-semibold transition-none cursor-pointer
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30
+      disabled:pointer-events-none disabled:opacity-40
+      px-3 py-1.5 text-xs rounded-lg border border-transparent;
+  }
+
+  .ui-btn-md {
+    @apply inline-flex items-center justify-center gap-1.5 font-semibold transition-none cursor-pointer
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30
+      disabled:pointer-events-none disabled:opacity-40
+      px-4 py-2 text-xs rounded-xl border border-transparent;
+  }
+
+  .ui-btn-lg {
+    @apply inline-flex items-center justify-center gap-1.5 font-semibold transition-none cursor-pointer
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30
+      disabled:pointer-events-none disabled:opacity-40
+      px-6 py-3 text-sm rounded-xl border border-transparent;
+  }
+
+  .ui-btn-primary {
+    @apply bg-accent hover:bg-accent-hover;
+    color: var(--color-accent-on-solid);
+  }
+
+  .ui-btn-secondary {
+    @apply text-foreground-secondary bg-surface border-border
+      hover:bg-surface-hover hover:text-foreground;
+  }
+
+  .ui-btn-ghost {
+    @apply text-muted hover:text-foreground bg-transparent;
+  }
+
+  .ui-btn-danger {
+    @apply text-white bg-danger hover:bg-danger/90;
+  }
+
+  .ui-icon-btn {
+    @apply inline-flex items-center justify-center p-1.5 rounded-lg transition-none cursor-pointer
+      text-muted hover:text-foreground hover:bg-surface-hover
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30;
+  }
+
+  .ui-icon-btn-danger {
+    @apply inline-flex items-center justify-center p-1.5 rounded-lg transition-none cursor-pointer
+      text-danger hover:bg-danger-soft
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/30;
+  }
+
+  /* ── 卡片 ── */
+  .ui-card {
+    @apply rounded-2xl border border-border bg-surface shadow-card;
+  }
+
+  .ui-card-interactive {
+    @apply rounded-2xl border border-border bg-surface shadow-card transition-colors cursor-pointer
+      hover:border-border-strong hover:shadow-elevated;
+  }
+
+  .ui-card-muted {
+    @apply rounded-xl bg-surface shadow-card;
+  }
+
+  .ui-card-selected {
+    @apply rounded-2xl border border-accent bg-surface shadow-card ring-2 ring-accent/25;
+  }
+
+  .ui-card-inset {
+    @apply rounded-xl border border-border bg-surface-inset;
+  }
+
+  /* ── 表單 ── */
+  .ui-input {
+    @apply w-full bg-surface-muted rounded-lg px-3 py-2 text-sm text-foreground
+      placeholder:text-muted
+      focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent/40;
+  }
+
+  /* type=search 瀏覽器預設會加搜尋/清除裝飾（部分環境顯示為箭頭） */
+  .ui-input[type='search'] {
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .ui-input[type='search']::-webkit-search-decoration,
+  .ui-input[type='search']::-webkit-search-cancel-button,
+  .ui-input[type='search']::-webkit-search-results-button,
+  .ui-input[type='search']::-webkit-search-results-decoration {
+    appearance: none;
+    -webkit-appearance: none;
+    display: none;
+  }
+
+  /** PageDock 內嵌輸入：與 dock 控制項同高（28px） */
+  .ui-input-dock {
+    @apply h-7 min-h-7 w-auto py-0 px-2.5 text-xs leading-none;
+  }
+
+  .ui-textarea {
+    @apply w-full bg-surface-muted rounded-lg px-3 py-2 text-sm text-foreground
+      placeholder:text-muted resize-none
+      focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent/40;
+  }
+
+  .ui-select-wrap {
+    @apply relative flex w-full min-w-0 align-top;
+  }
+
+  .ui-select {
+    @apply bg-surface-muted rounded-lg pl-3 pr-10 py-2 text-sm text-foreground cursor-pointer
+      focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent/40
+      disabled:cursor-not-allowed disabled:opacity-60;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+  }
+
+  .ui-select-chevron {
+    @apply pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted;
+  }
+
+  /** L1：模態內分區標題 */
+  .ui-label-section {
+    @apply text-sm font-semibold text-foreground block;
+  }
+
+  /** L2：一般欄位標籤 */
+  .ui-label {
+    @apply text-xs font-semibold text-foreground-secondary block;
+  }
+
+  /** L2+：重點欄位標籤（身份區等） */
+  .ui-label-emphasis {
+    @apply text-xs font-semibold text-foreground block;
+  }
+
+  /** @deprecated 改用 .ui-label */
+  .ui-label-sm {
+    @apply text-xs font-semibold text-foreground-secondary block;
+  }
+
+  /** L3：列表區塊標題（可編輯或靜態） */
+  .ui-field-title {
+    @apply text-sm font-semibold text-foreground min-w-0;
+  }
+
+  /** 角色內驅：大題標題（模塊級） */
+  .ui-theory-group-title {
+    @apply text-base font-semibold text-foreground;
+  }
+
+  /** 角色內驅：大題副標 */
+  .ui-theory-group-subtitle {
+    @apply text-xs font-medium text-muted;
+  }
+
+  /** 角色內驅：大題說明 */
+  .ui-theory-group-desc {
+    @apply text-xs text-muted leading-relaxed;
+  }
+
+  /** 角色內驅：小題區塊 */
+  .ui-theory-field {
+    @apply space-y-1.5 py-2;
+  }
+
+  /** 側欄編輯分組：分隔線取代嵌套卡片 */
+  .ui-field-block {
+    @apply py-3 border-b border-border space-y-2 last:border-b-0;
+  }
+
+  .ui-field-block-header {
+    @apply flex items-center gap-2 min-w-0;
+  }
+
+  .ui-input-ghost {
+    @apply text-sm font-semibold text-foreground min-w-0
+      !bg-transparent !rounded-none !px-0 !py-0 !shadow-none
+      border-0 border-b border-transparent
+      placeholder:text-muted
+      focus:!bg-transparent focus:outline-none
+      focus-visible:!ring-0 focus-visible:!ring-offset-0
+      focus-visible:border-b focus-visible:border-accent/50;
+  }
+
+  .ui-range {
+    @apply h-5 appearance-none bg-transparent cursor-pointer
+      focus-visible:outline-none focus-visible:ring-0;
+  }
+
+  .ui-range:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  .ui-range::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      var(--color-accent) var(--range-percent, 0%),
+      var(--color-surface-inset) var(--range-percent, 0%)
+    );
+  }
+
+  .ui-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -6px;
+    border-radius: 9999px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    cursor: pointer;
+  }
+
+  .ui-range::-moz-range-track {
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--color-surface-inset);
+  }
+
+  .ui-range::-moz-range-progress {
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--color-accent);
+  }
+
+  .ui-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    cursor: pointer;
+  }
+
+  /* ── 標籤 / 徽章（預設灰階） ── */
+  .ui-tag {
+    @apply text-xs px-2 py-0.5 rounded-md bg-surface-inset text-foreground-secondary font-medium;
+  }
+
+  .ui-badge {
+    @apply text-xs px-2.5 py-1 rounded-full bg-surface-inset text-foreground-secondary
+      border border-border font-medium;
+  }
+
+  .ui-badge-accent {
+    @apply text-xs px-2.5 py-1 rounded-full font-medium
+      bg-accent-soft text-accent-foreground border border-accent/20;
+  }
+
+  /* ── 篩選 pill ── */
+  .ui-pill {
+    @apply px-3 py-1 text-xs rounded-full border border-transparent cursor-pointer
+      text-foreground-secondary hover:text-foreground hover:bg-surface-hover transition-none;
+  }
+
+  .ui-pill-active {
+    @apply px-3 py-1 text-xs rounded-full border border-border-strong cursor-pointer
+      bg-surface text-foreground font-semibold;
+  }
+
+  /* ── 分段切換（NavTabs / ToggleGroup 共用） ── */
+  .ui-segmented {
+    @apply inline-flex shrink-0 gap-0.5 p-1 bg-surface-muted rounded-xl text-xs overflow-x-auto;
+  }
+
+  .ui-segmented-item {
+    @apply px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer
+      text-foreground-secondary hover:text-foreground transition-none border border-transparent;
+  }
+
+  .ui-segmented-item-active {
+    @apply px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-none
+      bg-surface text-foreground border-border;
+  }
+
+  /** 簡潔底線分頁（模態 header 等） */
+  .ui-simple-tabs {
+    @apply flex min-w-0 items-end gap-4 overflow-x-auto;
+  }
+
+  .ui-simple-tab {
+    @apply shrink-0 border-b-2 border-transparent pb-1 text-xs font-semibold whitespace-nowrap transition-none cursor-pointer;
+  }
+
+  .ui-simple-tab-inactive {
+    @apply text-muted hover:text-foreground;
+  }
+
+  .ui-simple-tab-active {
+    @apply border-accent text-foreground;
+  }
+
+  /** PageDock 內：所有控制項統一 28px 高 */
+  .ui-dock {
+    @apply py-1.5;
+  }
+
+  .ui-dock .ui-icon-btn,
+  .ui-dock .ui-icon-btn-danger {
+    @apply flex size-7 shrink-0 items-center justify-center p-0;
+  }
+
+  .ui-dock .ui-btn-sm {
+    @apply h-7 min-h-7 shrink-0 py-0;
+  }
+
+  .ui-dock .ui-input-dock {
+    @apply h-7 min-h-7;
+  }
+
+  .ui-dock .ui-segmented {
+    @apply gap-0.5 p-0.5 rounded-lg;
+  }
+
+  .ui-dock .ui-segmented-item,
+  .ui-dock .ui-segmented-item-active {
+    @apply rounded-md px-2 py-1;
+  }
+
+  .ui-dock .ui-dock-divider {
+    @apply h-4 self-center;
+  }
+
+  /** Dock：內容寬度優先，僅在超出視窗時整條橫向捲動 */
+  .ui-dock-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .ui-dock-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ui-dock .ui-dock-segmented {
+    @apply flex h-7 shrink-0 items-center overflow-hidden rounded-lg border border-border bg-surface-muted font-mono text-xs text-foreground-secondary;
+  }
+
+  .ui-dock .ui-dock-segmented .ui-icon-btn,
+  .ui-dock .ui-dock-segmented .ui-icon-btn-danger {
+    @apply rounded-none transition-none hover:bg-surface-hover;
+  }
+
+  .ui-dock .ui-dock-segmented .ui-icon-btn svg,
+  .ui-dock .ui-dock-segmented .ui-icon-btn-danger svg {
+    @apply block shrink-0;
+  }
+
+  .ui-dock .ui-dock-segmented-label {
+    @apply flex w-9 shrink-0 items-center justify-center border-x border-border font-medium tabular-nums;
+  }
+
+  /* ── 側欄列表項目 ── */
+  .ui-nav-list-item {
+    @apply flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs min-w-0 cursor-pointer transition-none
+      text-muted hover:bg-surface-hover/50;
+  }
+
+  .ui-nav-list-item-active {
+    @apply bg-surface-hover/50 font-medium text-foreground;
+  }
+
+  /** PageDock 底部留白（fixed bottom-4 + dock 高度） */
+  .pb-dock {
+    @apply pb-24;
+  }
+
+  /* ── 下拉 / 右鍵選單項目（hover 對齊 NavTabs 軌道色） ── */
+  .ui-menu-item {
+    @apply block w-full px-3 py-2 text-left text-xs text-foreground cursor-pointer transition-none
+      hover:bg-surface-muted hover:text-foreground;
+  }
+
+  .ui-menu-item-row {
+    @apply flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs cursor-pointer transition-none
+      text-foreground hover:bg-surface-muted hover:text-foreground;
+  }
+
+  /** 側欄等寬四欄分頁（如角色編輯） */
+  .ui-segmented-grid-4 {
+    @apply grid grid-cols-4 w-full min-w-0 gap-px p-0.5 bg-surface-muted rounded-lg text-xs;
+  }
+
+  .ui-segmented-grid-4 .ui-segmented-item,
+  .ui-segmented-grid-4 .ui-segmented-item-active {
+    @apply px-1 py-1 rounded-md text-xs font-semibold text-center leading-tight
+      whitespace-normal min-w-0;
+  }
+
+  /* 相容別名 */
+  .ui-nav-bar {
+    @apply inline-flex shrink-0 gap-0.5 p-1 bg-surface-muted rounded-xl text-xs overflow-x-auto;
+  }
+
+  .ui-nav-tab {
+    @apply px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer
+      text-foreground-secondary hover:text-foreground transition-none;
+  }
+
+  .ui-nav-tab-active {
+    @apply px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap
+      bg-surface text-foreground shadow-sm;
+  }
+
+  .ui-toggle-group {
+    @apply inline-flex shrink-0 gap-0.5 p-1 bg-surface-muted rounded-xl text-xs overflow-x-auto;
+  }
+
+  .ui-toggle-item {
+    @apply px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer
+      text-foreground-secondary hover:text-foreground transition-none;
+  }
+
+  .ui-toggle-item-active {
+    @apply px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap
+      bg-surface text-foreground shadow-sm;
+  }
+
+  /* ── 版面區塊 ── */
+  .ui-toolbar {
+    @apply border-b border-border bg-surface shrink-0;
+  }
+
+  .ui-toolbar-fade {
+    @apply shrink-0 h-12 flex items-center;
+    background: linear-gradient(to bottom, var(--color-app), transparent);
+  }
+
+  .ui-sidebar {
+    @apply bg-surface-muted border-border overflow-y-auto shrink-0;
+  }
+
+  /** 隱藏卷軸，配合按住拖動捲動 */
+  .ui-scroll-drag {
+    @apply cursor-grab select-none;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .ui-scroll-drag::-webkit-scrollbar {
+    display: none;
+  }
+
+  /** 隱藏卷軸，仍可使用滾輪／觸控捲動 */
+  .ui-scrollbar-hide {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .ui-scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ui-scroll-drag-active {
+    @apply cursor-grabbing;
+  }
+
+  .ui-divider {
+    @apply border-t border-border;
+  }
+
+  .ui-empty {
+    @apply border border-dashed border-border rounded-3xl;
+  }
+
+  /* ── 模態 ── */
+  .ui-modal-overlay {
+    @apply fixed inset-0 z-50 flex items-center justify-center p-4
+      bg-foreground/15;
+  }
+
+  .ui-modal {
+    @apply bg-surface border border-border rounded-2xl shadow-modal
+      outline-none focus:outline-none focus-visible:outline-none;
+  }
+
+  .ui-modal-lg {
+    @apply relative flex flex-col w-full bg-surface rounded-2xl border border-border overflow-hidden shadow-modal text-foreground
+      outline-none focus:outline-none focus-visible:outline-none;
+  }
+
+  /* ── 故事板卡片內 chip ── */
+  .ui-chip {
+    @apply text-xs px-2 py-0.5 rounded font-mono shrink-0;
+  }
+
+  /** 白板卡片：依卡片色票的半透明叠色 */
+  .wb-card-surface {
+    --wb-overlay-header: transparent;
+    --wb-overlay-chip: transparent;
+    --wb-overlay-hover: transparent;
+    --wb-overlay-track: transparent;
+  }
+
+  .wb-card-tint-header {
+    background-color: var(--wb-overlay-header);
+  }
+
+  .wb-card-tint-chip {
+    background-color: var(--wb-overlay-chip);
+  }
+
+  .wb-card-icon-btn:hover {
+    background-color: var(--wb-overlay-hover);
+  }
+
+  .wb-card-tint-track {
+    background-color: var(--wb-overlay-track);
+  }
+
+  /* ── 正文區塊編輯器（Notion 式） ── */
+  .ui-body-editor {
+    @apply min-h-[280px];
+  }
+
+  .ui-body-editor [contenteditable]:focus,
+  .ui-body-editor [contenteditable]:focus-visible,
+  .ui-body-editor textarea:focus,
+  .ui-body-editor textarea:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .ui-body-block {
+    @apply relative flex gap-1 rounded-lg px-1 py-1.5;
+  }
+
+  .ui-body-block-grip {
+    @apply flex w-5 shrink-0 items-start justify-center self-start pt-0.5 opacity-0 transition-opacity;
+  }
+
+  .ui-body-block:hover .ui-body-block-grip {
+    @apply opacity-100;
+  }
+
+  .ui-body-block-grip-btn {
+    @apply inline-flex size-5 items-center justify-center rounded text-muted transition-none;
+  }
+
+  .ui-body-block-grip-btn-active {
+    @apply bg-surface-inset text-foreground;
+  }
+
+  .ui-body-textarea {
+    @apply w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-sm leading-relaxed text-foreground outline-none placeholder:text-muted;
+  }
+
+  .ui-body-mention {
+    @apply text-inherit leading-[inherit] underline decoration-dashed decoration-accent/45 underline-offset-[3px];
+  }
+
+  .ui-body-term {
+    @apply text-inherit leading-[inherit] underline decoration-dashed decoration-emerald-500/50 underline-offset-[3px];
+  }
+
+  .ui-body-mention-field {
+    @apply w-full min-h-5 resize-none overflow-hidden border-0 bg-transparent p-0 text-sm leading-5 text-foreground whitespace-pre-wrap break-words shadow-none outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 empty:before:text-sm empty:before:leading-5 empty:before:text-muted empty:before:content-[attr(data-placeholder)];
+  }
+
+  .ui-body-inline-input {
+    @apply min-h-5 border-0 bg-transparent p-0 text-sm leading-5 text-foreground shadow-none outline-none placeholder:text-muted focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0;
+  }
+
+  .ui-body-block-content .italic.text-foreground-secondary {
+    font-style: italic;
+  }
+}
